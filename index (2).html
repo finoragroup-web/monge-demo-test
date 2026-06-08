@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Monge Gift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blu:#1A3C8B;--blu-2:#2E5BC0;--blu-l:#4C7AE0;
+  --arancio:#F3911E;--arancio-l:#FBAE3C;--teal:#34B6C6;
+  --bg:#EDF2F9;--card:#FFFFFF;--ink:#15233F;--t:#67738C;--bd:#E2E9F3;--ok:#1FA86B;--amber:#F3911E;
+}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;max-width:430px;margin:0 auto;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+#app{opacity:1;transition:opacity .2s;}#app.fade{opacity:0;}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes hsR{0%{transform:scale(.55);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+@keyframes abPulse{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+.brand{font-family:'Fredoka',sans-serif;}
+
+nav{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:100;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;transition:.4s;}
+nav.scrolled{background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd);box-shadow:0 4px 20px rgba(20,40,80,.05);}
+.nav-logo{display:flex;align-items:center;gap:7px;cursor:pointer;}
+.nav-logo-img{height:26px;width:auto;display:block;object-fit:contain;}
+.nav-logo .wm{font-family:'Fredoka',sans-serif;font-weight:700;font-size:24px;color:var(--blu);letter-spacing:-.5px;line-height:1;}
+.nav-logo .gift{font-family:'Fredoka',sans-serif;font-weight:600;font-size:11px;color:#fff;background:var(--teal);padding:3px 8px;border-radius:8px;letter-spacing:.5px;}
+.nav-back{display:flex;align-items:center;gap:5px;color:var(--blu);font-size:11px;font-weight:600;letter-spacing:.3px;cursor:pointer;background:#fff;border:1px solid var(--bd);padding:8px 13px;border-radius:30px;font-family:'Inter',sans-serif;box-shadow:0 2px 8px rgba(20,40,80,.06);}
+.nav-back svg{width:15px;height:15px;fill:var(--blu);}
+.nav-right{display:inline-flex;align-items:center;gap:8px;}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.badge.demo{background:rgba(243,145,30,.12);border:1px solid rgba(243,145,30,.35);color:var(--arancio);}
+.bdot{width:6px;height:6px;border-radius:50%;animation:lp 1.5s ease infinite;background:var(--arancio);}
+
+/* CATALOGO */
+.cat-hero{padding:90px 22px 26px;text-align:center;background:linear-gradient(180deg,#fff,var(--bg));}
+.cat-logo{display:block;height:50px;margin:0 auto 20px;object-fit:contain;}
+.cat-kick{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--teal);text-transform:uppercase;margin-bottom:12px;background:rgba(52,182,198,.1);padding:5px 12px;border-radius:20px;}
+.cat-ht{font-family:'Fredoka',sans-serif;font-size:38px;font-weight:600;line-height:1.02;color:var(--blu);}
+.cat-ht .o{color:var(--arancio);}
+.cat-sub{font-size:13px;color:var(--t);margin-top:10px;line-height:1.6;}
+.cat-grid{padding:6px 16px 110px;}
+.p-card{background:var(--card);border:1px solid var(--bd);border-radius:24px;overflow:hidden;margin-bottom:16px;cursor:pointer;transition:.35s;box-shadow:0 6px 22px rgba(20,40,80,.05);}
+.p-card:hover,.p-card:active{transform:translateY(-3px);box-shadow:0 16px 36px rgba(20,40,80,.12);border-color:rgba(46,91,192,.3);}
+.pc-top{display:flex;gap:16px;padding:18px 18px 0;}
+.pc-img{width:104px;height:130px;object-fit:contain;flex-shrink:0;mix-blend-mode:multiply;}
+.pc-ph{width:104px;height:130px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:46px;}
+.pc-meta{flex:1;min-width:0;padding-top:4px;}
+.pc-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--arancio);text-transform:uppercase;background:rgba(243,145,30,.1);padding:3px 9px;border-radius:8px;margin-bottom:8px;}
+.pc-name{font-family:'Fredoka',sans-serif;font-size:21px;font-weight:600;color:var(--ink);line-height:1.08;}
+.pc-for{font-size:11px;color:var(--t);margin-top:5px;font-weight:500;}
+.pc-bot{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;margin-top:14px;border-top:1px solid var(--bd);background:#FAFBFE;}
+.pc-size{font-size:12px;color:var(--t);font-weight:600;}
+.pc-cta{padding:9px 18px;border-radius:30px;background:var(--blu);color:#fff;font-size:11px;font-weight:600;letter-spacing:.4px;border:none;cursor:pointer;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:5px;}
+
+/* SCHEDA */
+.p-page{min-height:100vh;padding:70px 0 40px;}
+.p-hero{padding:6px 18px 0;position:relative;}
+.p-bg-blob{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:220px;height:220px;background:radial-gradient(circle,rgba(52,182,198,.10),transparent 68%);border-radius:50%;z-index:0;}
+.p-bottle{position:relative;width:100%;max-width:250px;margin:0 auto;z-index:1;background:#fff;border:1px solid var(--bd);border-radius:28px;padding:18px;box-shadow:0 10px 30px rgba(20,40,80,.07);}
+.p-bottle-img{width:100%;display:block;mix-blend-mode:multiply;}
+.p-info{padding:18px 22px 0;text-align:center;}
+.p-reg{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--arancio);background:rgba(243,145,30,.1);padding:4px 12px;border-radius:20px;margin-bottom:10px;}
+.p-name{font-family:'Fredoka',sans-serif;font-size:30px;font-weight:600;line-height:1.05;color:var(--blu);}
+.p-name .o{color:var(--arancio);}
+.p-sub{font-size:13px;color:var(--t);margin-top:7px;font-weight:500;}
+.p-line{width:40px;height:3px;border-radius:2px;background:var(--teal);margin:16px auto;}
+.p-price-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0;flex-wrap:wrap;}
+.p-price{font-family:'Fredoka',sans-serif;font-size:24px;font-weight:600;color:var(--ink);}
+.p-price small{font-size:12px;color:var(--t);font-weight:400;}
+.p-ed{font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--blu);background:rgba(46,91,192,.08);padding:5px 11px;border-radius:14px;}
+
+.hint{text-align:center;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--t);text-transform:uppercase;margin-top:10px;opacity:.7;}
+
+.hotspot{position:absolute;z-index:4;transform:translateY(-50%);cursor:pointer;display:flex;align-items:center;gap:7px;}
+.hotspot.left{flex-direction:row-reverse;}
+.hs-dot-wrap{position:relative;width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.hs-dot-wrap:before,.hs-dot-wrap:after{content:'';position:absolute;border-radius:50%;border:1.5px solid rgba(243,145,30,.6);animation:hsR 2s ease-out infinite;}
+.hs-dot-wrap:before{width:28px;height:28px;}.hs-dot-wrap:after{width:44px;height:44px;animation-delay:.6s;border-color:rgba(243,145,30,.28);}
+.hs-dot{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--arancio-l),var(--arancio));box-shadow:0 0 0 4px rgba(243,145,30,.2),0 3px 12px rgba(243,145,30,.55);border:2px solid #fff;position:relative;z-index:1;transition:transform .2s;}
+.hotspot.active .hs-dot{transform:scale(1.35);}
+.hs-label{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:5px 11px;white-space:nowrap;transition:all .25s;box-shadow:0 5px 16px rgba(20,40,80,.13);}
+.hs-label-title{font-size:7.5px;font-weight:700;letter-spacing:1.4px;color:var(--arancio);text-transform:uppercase;display:block;}
+.hs-label-sub{font-size:12px;color:var(--ink);font-family:'Fredoka',sans-serif;font-weight:500;display:block;}
+
+.p-certs{display:flex;justify-content:center;gap:10px;padding:14px 18px 0;flex-wrap:wrap;}
+.p-cert{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;width:74px;}
+.p-cert-ic{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:#fff;border:1px solid var(--bd);box-shadow:0 4px 12px rgba(20,40,80,.06);}
+.p-cert-ic svg{width:26px;height:26px;}
+.p-cert-l{font-size:9px;font-weight:600;color:var(--t);line-height:1.25;}
+
+.p-actions{padding:18px 22px 0;}
+
+/* RECENSIONI (pubbliche) */
+.reviews-sec{padding:26px 22px 0;}
+.rv-title{font-family:'Fredoka',sans-serif;font-size:24px;font-weight:600;color:var(--blu);text-align:center;}
+.rv-title .o{color:var(--arancio);}
+.rv-head{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 8px;}
+.rv-avg{font-family:'Fredoka',sans-serif;font-size:42px;font-weight:600;color:var(--ink);line-height:1;}
+.rv-stars{color:var(--arancio);font-size:15px;letter-spacing:2px;}
+.rv-stars .off{color:#d9e1ec;}
+.rv-count{font-size:11px;color:var(--t);margin-top:3px;}
+.rv-list{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+.rv-item{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px 16px;}
+.rv-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.rv-author{font-family:'Fredoka',sans-serif;font-weight:500;font-size:14px;color:var(--ink);}
+.rv-date{font-size:10.5px;color:var(--t);white-space:nowrap;}
+.rv-text{font-size:13px;color:var(--t);line-height:1.6;margin-top:7px;}
+.rv-empty{font-size:12.5px;color:var(--t);text-align:center;padding:20px;background:#fff;border:1px solid var(--bd);border-radius:16px;line-height:1.6;}
+.star-input{display:flex;gap:7px;justify-content:center;margin:10px 0 2px;}
+.star-input button{background:none;border:none;cursor:pointer;font-size:36px;line-height:1;color:#d9e1ec;padding:0;transition:transform .12s,color .12s;}
+.star-input button.on{color:var(--arancio);}
+.star-input button:active{transform:scale(1.15);}
+
+/* AVATAR BUBBLE */
+.avatar-layer{z-index:80;display:none;}
+.avatar-layer.show{display:block;}
+.avatar-bubble{position:fixed;top:96px;left:calc(50% - 155px);width:90px;height:90px;z-index:80;pointer-events:auto;}
+@media(max-width:430px){.avatar-bubble{left:60px;}}
+.ab-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 10px 28px rgba(20,40,80,.3);border:3px solid #fff;background:linear-gradient(150deg,var(--blu),var(--blu-l));}
+.ab-ring{position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(243,145,30,.6);animation:abPulse 2.4s ease-out infinite;pointer-events:none;}
+.ab-video{width:100%;height:100%;object-fit:cover;display:none;}
+.ab-iframe{position:absolute;left:50%;top:50%;width:100%;height:178%;transform:translate(-50%,-50%);border:none;display:none;background:#000;}
+.ab-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;}
+.ab-placeholder svg{width:42px;height:42px;}
+.ab-badge{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-family:'Fredoka',sans-serif;font-size:8px;font-weight:700;color:#fff;letter-spacing:.5px;background:rgba(0,0,0,.28);padding:1px 8px;border-radius:10px;z-index:3;pointer-events:none;}
+.ab-toggle{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.96);border:2px solid #fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 9px rgba(0,0,0,.28);padding:0;z-index:5;}
+.ab-toggle svg{width:13px;height:13px;fill:var(--blu);}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(20,35,63,0);z-index:200;pointer-events:none;transition:background .3s;}
+.drawer-overlay.open{background:rgba(20,35,63,.4);pointer-events:auto;}
+.drawer{position:fixed;bottom:0;left:50%;transform:translate(-50%,100%);width:100%;max-width:430px;z-index:201;background:#fff;border-radius:26px 26px 0 0;padding:0 22px 36px;transition:transform .4s cubic-bezier(.4,0,.2,1);max-height:80vh;overflow-y:auto;box-shadow:0 -10px 40px rgba(20,40,80,.18);}
+.drawer.open{transform:translate(-50%,0);}
+.drawer-handle{width:40px;height:4px;border-radius:2px;background:var(--bd);margin:14px auto 16px;}
+.drawer-close{position:absolute;top:14px;right:18px;width:32px;height:32px;border-radius:50%;background:var(--bg);border:none;color:var(--t);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;}
+.drawer-title{font-family:'Fredoka',sans-serif;font-size:25px;font-weight:600;color:var(--blu);margin-bottom:2px;}
+.drawer-title .o{color:var(--arancio);}
+.drawer-body{font-size:13.5px;color:var(--t);line-height:1.75;margin-top:12px;}
+.drawer-body strong{color:var(--ink);font-weight:600;}
+
+.ing-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.ing-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FAFBFE;border:1px solid var(--bd);border-radius:12px;padding:11px 14px;}
+.ing-name{font-size:13px;color:var(--ink);font-weight:500;}
+.ing-pct{font-family:'Fredoka',sans-serif;font-size:15px;font-weight:600;color:var(--blu);}
+.ing-row.main{background:rgba(243,145,30,.07);border-color:rgba(243,145,30,.25);}
+.ing-row.main .ing-pct{color:var(--arancio);}
+
+.nut-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+.nut-card{background:#FAFBFE;border:1px solid var(--bd);border-radius:14px;padding:14px;}
+.nut-card.full{grid-column:1/-1;background:var(--blu);border-color:var(--blu);}
+.nut-k{font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--t);text-transform:uppercase;}
+.nut-card.full .nut-k{color:rgba(255,255,255,.7);}
+.nut-v{font-family:'Fredoka',sans-serif;font-size:22px;font-weight:600;color:var(--ink);margin-top:4px;}
+.nut-card.full .nut-v{color:#fff;}
+.add-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
+.add-tag{padding:6px 11px;border-radius:20px;background:rgba(52,182,198,.1);border:1px solid rgba(52,182,198,.3);font-size:11px;font-weight:600;color:#1c8a98;}
+
+.ben-list{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.ben-row{background:#FAFBFE;border:1px solid var(--bd);border-radius:14px;padding:13px 15px;display:flex;align-items:flex-start;gap:13px;}
+.ben-ic{flex-shrink:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:#fff;border:1px solid var(--bd);}
+.ben-ic svg{width:24px;height:24px;}
+.ben-name{font-family:'Fredoka',sans-serif;font-size:15px;font-weight:500;color:var(--ink);}
+.ben-desc{font-size:11.5px;color:var(--t);margin-top:3px;line-height:1.55;}
+
+.dose-vis{margin-top:18px;text-align:center;}
+.dose-num{font-family:'Fredoka',sans-serif;font-size:54px;font-weight:600;color:var(--arancio);line-height:1;}
+.dose-num small{font-size:16px;color:var(--t);font-weight:400;}
+.dose-lbl{font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--t);text-transform:uppercase;margin-top:4px;}
+.dose-slider-wrap{margin-top:24px;}
+.dose-weight{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.dose-weight .lab{font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--t);text-transform:uppercase;}
+.dose-weight .kg{font-family:'Fredoka',sans-serif;font-size:20px;font-weight:600;color:var(--blu);}
+input[type=range].dose-range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--arancio),var(--arancio-l));outline:none;}
+input[type=range].dose-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--arancio);cursor:pointer;box-shadow:0 3px 10px rgba(243,145,30,.4);}
+input[type=range].dose-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--arancio);cursor:pointer;}
+.dose-tip{margin-top:18px;padding:13px 15px;background:rgba(46,91,192,.06);border-radius:13px;border-left:3px solid var(--blu);font-size:11.5px;color:var(--t);line-height:1.65;}
+
+.char-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.char-row{background:#FAFBFE;border:1px solid var(--bd);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.char-ic{flex-shrink:0;width:38px;height:38px;border-radius:11px;background:#fff;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;}
+.char-ic svg{width:22px;height:22px;}
+.char-name{font-family:'Fredoka',sans-serif;font-size:14px;font-weight:500;color:var(--ink);}
+.char-desc{font-size:11px;color:var(--t);margin-top:1px;}
+#origin-map{width:100%;height:170px;border-radius:14px;margin-top:16px;border:1px solid var(--bd);overflow:hidden;background:#dde7f3;display:flex;align-items:center;justify-content:center;}
+.map-ph{font-size:10px;letter-spacing:1.5px;color:var(--t);text-transform:uppercase;font-weight:600;}
+.origin-box{margin-top:14px;display:flex;align-items:center;gap:12px;background:rgba(31,168,107,.07);border:1px solid rgba(31,168,107,.25);border-radius:14px;padding:13px 15px;}
+.origin-flag{font-size:28px;}
+.origin-txt b{font-family:'Fredoka',sans-serif;font-size:15px;color:var(--ink);display:block;}
+.origin-txt span{font-size:11.5px;color:var(--t);}
+
+.price-box{background:#FAFBFE;border:1px solid var(--bd);border-radius:16px;padding:16px 18px;margin-bottom:18px;}
+.price-main{font-family:'Fredoka',sans-serif;font-size:30px;font-weight:600;color:var(--ink);}
+.price-main span{font-size:14px;color:var(--t);font-weight:400;}
+.price-sub{font-size:11px;color:var(--t);margin-top:4px;}
+
+/* PROMO ONLINE */
+.promo-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(243,145,30,.12),rgba(251,174,60,.06));border:1px solid rgba(243,145,30,.3);border-radius:16px;padding:14px 16px;margin-top:14px;}
+.promo-disc{flex-shrink:0;width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--arancio),var(--arancio-l));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 16px rgba(243,145,30,.3);}
+.promo-disc b{font-family:'Fredoka',sans-serif;font-size:19px;font-weight:700;line-height:1;}
+.promo-disc span{font-size:8px;font-weight:600;letter-spacing:.5px;}
+.promo-banner-txt b{font-family:'Fredoka',sans-serif;font-size:15px;color:var(--ink);display:block;}
+.promo-banner-txt span{font-size:11.5px;color:var(--t);}
+.cfg-lbl{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--t);text-transform:uppercase;margin:18px 0 8px;}
+.promo-store{display:flex;align-items:center;gap:12px;background:#FAFBFE;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;}
+.promo-store-ic{flex-shrink:0;width:40px;height:40px;border-radius:11px;background:#fff;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;}
+.promo-store-ic svg{width:22px;height:22px;}
+.promo-store-body{flex:1;min-width:0;}
+.promo-store-name{font-family:'Fredoka',sans-serif;font-size:15px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:7px;}
+.promo-pill{font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#1c8a98;background:rgba(52,182,198,.12);border:1px solid rgba(52,182,198,.3);padding:2px 7px;border-radius:8px;}
+.promo-store-sub{font-size:11px;color:var(--t);margin-top:2px;}
+.sel{width:100%;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font-size:13.5px;font-family:'Inter',sans-serif;color:var(--ink);background:#fff;outline:none;cursor:pointer;}
+.sel:focus{border-color:var(--blu);}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.cfg-row .cfg-name{font-size:13px;font-weight:500;color:var(--ink);}
+.cfg-row .cfg-sub{font-size:11px;color:var(--t);margin-top:1px;}
+.stepper{display:flex;align-items:center;border:1px solid var(--bd);border-radius:30px;overflow:hidden;flex-shrink:0;}
+.stepper button{width:38px;height:40px;border:none;background:#fff;color:var(--blu);font-size:20px;font-weight:600;cursor:pointer;font-family:'Fredoka',sans-serif;}
+.stepper button:active{background:var(--bg);}
+.stepper .val{width:38px;text-align:center;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;color:var(--ink);}
+.promo-sum{background:#FAFBFE;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-top:18px;}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--t);margin-bottom:9px;}
+.sum-row .v{color:var(--ink);font-weight:500;}
+.sum-row.disc{color:var(--ok);font-weight:600;}
+.sum-row.disc .v{color:var(--ok);}
+.sum-tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:11px;border-top:1px solid var(--bd);}
+.sum-tot .lbl{font-size:13px;font-weight:600;color:var(--ink);}
+.sum-tot .v{font-family:'Fredoka',sans-serif;font-size:26px;font-weight:600;color:var(--arancio);}
+.sum-perm{text-align:right;font-size:11px;color:var(--t);margin-top:4px;}
+
+.btn-g{display:block;width:100%;padding:16px;border-radius:60px;background:var(--blu);color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.6px;border:none;cursor:pointer;transition:.3s;margin-bottom:12px;box-shadow:0 8px 22px rgba(26,60,139,.25);}
+.btn-g:hover{transform:translateY(-2px);background:var(--blu-2);}
+.btn-o{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:60px;background:#fff;color:var(--blu);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.4px;border:1.5px solid var(--bd);cursor:pointer;transition:.3s;margin-bottom:12px;}
+.btn-o:hover{border-color:var(--blu);}
+.btn-promo{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px;border-radius:60px;background:linear-gradient(135deg,var(--arancio),var(--arancio-l));color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.5px;border:none;cursor:pointer;transition:.3s;margin-bottom:12px;box-shadow:0 8px 22px rgba(243,145,30,.3);}
+.btn-promo:hover{transform:translateY(-2px);}
+.btn-promo .pp{background:#fff;color:var(--arancio);font-weight:700;font-size:11px;padding:2px 9px;border-radius:20px;}
+
+/* NEWSLETTER / RECENSIONE MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:600;background:rgba(20,35,63,0);display:none;align-items:center;justify-content:center;padding:20px;transition:background .3s;}
+.modal-overlay.open{display:flex;background:rgba(20,35,63,.45);}
+.modal-card{width:100%;max-width:380px;background:#fff;border-radius:24px;padding:26px 24px;box-shadow:0 20px 50px rgba(20,40,80,.25);max-height:90vh;overflow-y:auto;}
+.news-ic{font-size:40px;text-align:center;margin-bottom:6px;}
+.news-check{display:flex;align-items:flex-start;gap:9px;margin-top:14px;font-size:11.5px;color:var(--t);line-height:1.5;cursor:pointer;}
+.news-check input{margin-top:2px;width:16px;height:16px;accent-color:var(--blu);flex-shrink:0;}
+.msg-inline{margin-top:12px;padding:10px 13px;border-radius:10px;font-size:12px;display:none;}
+.msg-inline.err{display:block;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#dc2626;}
+.msg-inline.ok{display:block;background:rgba(31,168,107,.1);border:1px solid rgba(31,168,107,.3);color:var(--ok);}
+
+footer{padding:24px 22px 30px;text-align:center;border-top:1px solid var(--bd);margin-top:14px;}
+.flogo{font-family:'Fredoka',sans-serif;font-size:22px;font-weight:700;color:var(--blu);letter-spacing:-.5px;}
+.fsub{font-size:10px;color:var(--t);margin-top:6px;}
+.faddr{font-size:11.5px;color:var(--ink);font-weight:600;margin-top:8px;}
+.fdisc{margin-top:12px;font-size:9px;color:var(--t);opacity:.6;line-height:1.5;}
+
+/* PET SHOP SCREEN */
+.shop-screen{position:fixed;inset:0;z-index:700;background:#fff;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);max-width:430px;left:50%;margin-left:-215px;}
+@media(max-width:430px){.shop-screen{left:0;margin-left:0;}}
+.shop-screen.open{transform:translateY(0);}
+.shop-header{position:relative;z-index:5;padding:48px 18px 14px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--bd);}
+.shop-title{font-family:'Fredoka',sans-serif;font-size:20px;font-weight:600;color:var(--blu);}
+.shop-title .o{color:var(--arancio);}
+.shop-close{width:38px;height:38px;border-radius:50%;background:var(--bg);border:1px solid var(--bd);color:var(--t);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+#shop-map{flex:1;width:100%;background:#dde7f3;}
+.shop-sheet{position:relative;z-index:5;background:#fff;border-top:1px solid var(--bd);border-radius:22px 22px 0 0;max-height:42vh;overflow-y:auto;padding:8px 16px 20px;box-shadow:0 -8px 26px rgba(20,40,80,.1);}
+.shop-sheet-handle{width:40px;height:4px;border-radius:2px;background:var(--bd);margin:8px auto 14px;}
+.shop-sheet-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--arancio);margin-bottom:12px;padding:0 4px;}
+.shop-card{display:flex;align-items:center;gap:13px;background:#FAFBFE;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:.25s;}
+.shop-card:hover,.shop-card.active{border-color:var(--blu);background:rgba(46,91,192,.04);}
+.shop-card-ic{flex-shrink:0;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--bd);}
+.shop-card-ic svg{width:24px;height:24px;}
+.shop-card-body{flex:1;min-width:0;}
+.shop-card-name{font-family:'Fredoka',sans-serif;font-size:16px;font-weight:500;color:var(--ink);line-height:1.1;}
+.shop-card-addr{font-size:11px;color:var(--t);margin-top:2px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.shop-card-go{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:8px 13px;border-radius:30px;background:var(--blu);color:#fff;font-size:10px;font-weight:600;letter-spacing:.3px;text-decoration:none;white-space:nowrap;}
+
+/* NUTRIZIONISTA (chat) */
+.nut-modal{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;background:var(--bg);transform:translateY(100%);transition:transform .45s cubic-bezier(.4,0,.2,1);max-width:430px;left:50%;margin-left:-215px;}
+@media(max-width:430px){.nut-modal{left:0;margin-left:0;}}
+.nut-modal.open{transform:translateY(0);}
+.nut-header{display:flex;align-items:center;gap:12px;padding:46px 18px 12px;background:#fff;border-bottom:1px solid var(--bd);}
+.nut-avatar{width:42px;height:42px;border-radius:50%;background:var(--blu);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nut-avatar svg{width:24px;height:24px;}
+.nut-h-txt{flex:1;}
+.nut-h-name{font-family:'Fredoka',sans-serif;font-size:16px;font-weight:600;color:var(--ink);}
+.nut-h-stat{font-size:10px;color:var(--ok);font-weight:600;display:flex;align-items:center;gap:5px;}
+.nut-h-stat::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ok);}
+.nut-close{width:36px;height:36px;border-radius:50%;background:var(--bg);border:1px solid var(--bd);color:var(--t);font-size:16px;cursor:pointer;}
+.nut-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 12px;}
+.nut-stage-box{width:min(86%,330px);height:auto;max-width:100%;max-height:92%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#1A3C8B,#4C7AE0);position:relative;box-shadow:0 8px 22px rgba(20,40,80,.2);display:flex;align-items:center;justify-content:center;}
+.nut-stage-box iframe{width:100%;height:100%;border:none;display:block;}
+.nut-stage-ph{text-align:center;color:#fff;padding:0 14px;}
+.nut-stage-ph svg{width:34px;height:34px;}
+.nut-stage-ph div{font-size:9.5px;margin-top:8px;opacity:.9;line-height:1.45;}
+.nut-stage-badge{position:absolute;top:8px;left:8px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#fff;background:rgba(0,0,0,.28);padding:2px 8px;border-radius:10px;display:flex;align-items:center;gap:5px;z-index:2;}
+.nut-stage-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#22c55e;animation:lp 1.4s infinite;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- AVATAR BUBBLE (scheda) -->
+<div class="avatar-layer" id="avatar-layer">
+  <div class="avatar-bubble" id="avatar-bubble">
+    <div class="ab-ring"></div>
+    <div class="ab-clip">
+      <video class="ab-video" id="ab-video" muted loop playsinline></video>
+      <iframe class="ab-iframe" id="ab-iframe" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+      <div class="ab-placeholder" id="ab-ph"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+      <div class="ab-badge">Monge</div>
+    </div>
+    <button class="ab-toggle" id="ab-toggle"></button>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-handle"></div>
+  <button class="drawer-close" id="drawer-close-btn">&#10005;</button>
+  <div id="drawer-content"></div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="modal-overlay" id="news-overlay"><div class="modal-card" id="news-card"></div></div>
+
+<!-- RECENSIONE -->
+<div class="modal-overlay" id="rev-overlay"><div class="modal-card" id="rev-card"></div></div>
+
+<!-- NUTRIZIONISTA -->
+<div class="nut-modal" id="nut-modal">
+  <div class="nut-header">
+    <div class="nut-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 8 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3l-2-2z"/><circle cx="12" cy="13" r="3"/></svg></div>
+    <div class="nut-h-txt"><div class="nut-h-name">Nutrizionista Monge</div><div class="nut-h-stat">Disponibile</div></div>
+    <button class="nut-close" id="nut-close-btn">&#10005;</button>
+  </div>
+  <div class="nut-stage" id="nut-stage"></div>
+</div>
+
+<!-- PET SHOP -->
+<div class="shop-screen" id="shop-screen">
+  <div class="shop-header"><div class="shop-title">Trova un <span class="o">pet shop</span></div><button class="shop-close" id="shop-close-btn">&#10005;</button></div>
+  <div id="shop-map"></div>
+  <div class="shop-sheet"><div class="shop-sheet-handle"></div><div class="shop-sheet-lbl">Rivenditori Monge vicino a te</div><div id="shop-list"></div></div>
+</div>
+
+<script>
+'use strict';
+var _prod=null;
+
+/* ── ASSET / CONFIG ── */
+var IMG_MAIN='https://www.monge.it/wp-content/uploads/2023/05/20_monge-gift_super-m_mobility-support-dog-agnello-con-ananas-319x500-1.jpg';
+var LOGO='https://www.monge.it/wp-content/uploads/2023/03/Logo-Monge-La-famiglia-italiana-1.png';
+
+var AVATAR_VIDEO='https://pub-c18ae0d790844ecbae369692bc9d4ead.r2.dev/Monge%20Gift%20Mobility%20Support_%20Benessere%20per%20il%20tuo%20Cane_1080p_caption.mp4'; // MP4 nel cerchio (audio nativo su mobile)
+var AVATAR_EMBED='https://streamable.com/e/12kzc7?autoplay=1&muted=1&loop=1&nocontrols=1'; // anteprima muta (desktop)
+var AVATAR_EMBED_SOUND='https://streamable.com/e/12kzc7?autoplay=1&loop=1&nocontrols=1'; // con audio (desktop, al tocco play)
+var AVATAR_EMBED_MOBILE='https://streamable.com/e/12kzc7?loop=1'; // mobile: tocca play nel player -> parte con audio
+var IS_TOUCH=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||/Mobi|Android|iP(hone|ad|od)/i.test(navigator.userAgent);
+var LIVE_AVATAR_URL='https://embed.liveavatar.com/v1/a2338fb4-4892-4837-b3ac-ec22a42873ab?orientation=vertical'; // embed LiveAvatar per il nutrizionista
+
+var PRODUCTS=[
+  {
+    slug:'mobility-support-agnello-ananas',
+    nome:'Mobility Support',
+    line:'Monge Gift · Super "M"',
+    subtitle:'Agnello con Ananas · Snack per cani adulti',
+    formato:'150 g',
+    prezzo:4.50,
+    edizione:'Grain Free',
+    immagine:IMG_MAIN,
+    descrizione:'Un alimento complementare per cani adulti, sviluppato per il benessere quotidiano grazie alla L-carnitina per il mantenimento della massa magra. Senza cereali e con un\u2019unica fonte proteica animale, l\u2019agnello, proteina ad elevata digeribilit\u00e0 e valore biologico. Arricchito con vitamine e glucosamina per le cartilagini articolari, e con ananas superfood fonte di antiossidanti per favorire la motilit\u00e0. Frutto della ricerca Made in Italy.',
+    hotspots:[
+      {key:'ingredienti',x:66,y:24,side:'right',label:'Ingredienti',sub:'Composizione'},
+      {key:'valori',x:34,y:41,side:'left',label:'Valori',sub:'Nutrizionali'},
+      {key:'benefici',x:68,y:56,side:'right',label:'Benefici',sub:'Mobility'},
+      {key:'dosaggio',x:34,y:71,side:'left',label:'Dosaggio',sub:'Per peso'},
+      {key:'caratteristiche',x:66,y:86,side:'right',label:'Garanzie',sub:'Made in Italy'}
+    ],
+    composizione:[
+      {nome:'Agnello disidratato',pct:'50%',main:true},
+      {nome:'Patate',pct:''},
+      {nome:'Glicerina',pct:''},
+      {nome:'Amido di patate',pct:''},
+      {nome:'Ananas disidratato',pct:'1%'},
+      {nome:'Glucosamina',pct:'0,1%'}
+    ],
+    analitici:[
+      {k:'Proteina grezza',v:'27%'},
+      {k:'Grassi grezzi',v:'6%'},
+      {k:'Fibra grezza',v:'1,7%'},
+      {k:'Ceneri grezze',v:'9%'},
+      {k:'Umidit\u00e0',v:'20%'},
+      {k:'Energia Metabolizzabile',v:'2726 kcal/kg',full:true}
+    ],
+    additivi:['Vitamina D3 200 UI/kg','Vitamina E 15 mg/kg','Biotina 20 mcg/kg','L-carnitina 100 mg/kg'],
+    benefici:[
+      {ic:'mobility',nome:'Mobilit\u00e0 articolare',desc:'Glucosamina, fonte di nutrienti per le cartilagini articolari.'},
+      {ic:'muscle',nome:'Massa magra',desc:'L-carnitina per il mantenimento della massa magra del cane.'},
+      {ic:'fruit',nome:'Ananas superfood',desc:'Fonte di antiossidanti per favorire la motilit\u00e0.'},
+      {ic:'vitamin',nome:'Vitalit\u00e0 quotidiana',desc:'Formulazione arricchita con vitamine D3, E e Biotina.'}
+    ],
+    dose:{minKg:10,maxKg:32,minPz:13,maxPz:32},
+    caratteristiche:[
+      {ic:'grain',nome:'Grain Free',desc:'Formulato senza cereali'},
+      {ic:'protein',nome:'Unica proteina animale',desc:'Solo agnello*'},
+      {ic:'no-color',nome:'Senza coloranti n\u00e9 conservanti',desc:'E senza zuccheri aggiunti'},
+      {ic:'no-cruelty',nome:'No cruelty test',desc:'Non testato su animali'}
+    ],
+    origine:{luogo:'Monasterolo di Savigliano (CN)',coords:[44.587,7.665]}
+  },
+  {
+    slug:'training-anatra-spirulina',
+    nome:'Training Sticks',
+    line:'Monge Gift · Sticks',
+    subtitle:'Ricco in Anatra fresca con Spirulina',
+    formato:'45 g',
+    prezzo:3.20,
+    edizione:'Training',
+    immagine:'https://www.monge.it/wp-content/uploads/2023/05/1_mong-gift_sticks_training-dog-ricco-in-anatra-fresca-con-spirulina-319x500-1.jpg',
+    descrizione:'Sticks morbidi ricchi in anatra fresca con spirulina, ideali come premio durante le sessioni di addestramento.'
+  },
+  {
+    slug:'hypo-microalghe',
+    nome:'Energy Topping Hypo',
+    line:'Monge Gift · Topping',
+    subtitle:'Topping ipoallergenico con microalghe',
+    formato:'60 ml',
+    prezzo:5.90,
+    edizione:'Hypo',
+    immagine:'https://www.monge.it/wp-content/uploads/2023/05/31_monge-gift_energy-topping_hypo-dog-con-microalghe-319x500-1.jpg',
+    descrizione:'Topping liquido ipoallergenico con microalghe, per arricchire la razione quotidiana.'
+  }
+];
+
+/* ── RECENSIONI PUBBLICHE (demo, per slug) ── */
+var REVIEWS_PUB={
+  'mobility-support-agnello-ananas':[
+    {autore:'Giulia B.',voto:5,testo:'Il mio labrador li adora e si muove decisamente meglio. Ottimi!',data:'2026-06-01'},
+    {autore:'Andrea P.',voto:4,testo:'Buoni e profumati, gradimento alto. Confezione un po\u2019 piccola.',data:'2026-05-28'}
+  ]
+};
+function getReviews(slug){if(!REVIEWS_PUB[slug])REVIEWS_PUB[slug]=[];return REVIEWS_PUB[slug];}
+
+/* ── PROMO ── */
+var PROMO={discount:0.15,stores:[
+  {nome:'Arcaplanet Online',sub:'Store ufficiale · spedizione 24/48h'},
+  {nome:'Zooplus',sub:'Spedizione gratuita sopra € 29'},
+  {nome:'Amazon',sub:'Consegna Prime'}
+]};
+var _promo={store:0,qty:1,freq:1};
+
+var SHOPS=[
+  {nome:'Pet Store Genova Centro',addr:'Via XX Settembre 40, Genova',coords:[44.4070,8.9340]},
+  {nome:'Arcaplanet Savona',addr:'Corso Italia 88, Savona',coords:[44.3090,8.4810]},
+  {nome:'Zoomania Milano',addr:'Corso Buenos Aires 45, Milano',coords:[45.4790,9.2120]},
+  {nome:'Pet Shop Torino',addr:'Via Po 22, Torino',coords:[45.0680,7.6920]},
+  {nome:'Animali & Co. Roma',addr:'Via del Corso 100, Roma',coords:[41.9010,12.4790]}
+];
+
+/* ── ICONE ── */
+function benIcon(t){var g='<defs><linearGradient id="b'+t+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBAE3C"/><stop offset="1" stop-color="#F3911E"/></linearGradient></defs>',f='url(#b'+t+')';
+  var p={
+    mobility:'<path fill="'+f+'" d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 9a2 2 0 0 0-2 2v5a1 1 0 0 0 2 0v-3h1v8a1 1 0 0 0 2 0v-5h1v5a1 1 0 0 0 2 0v-8h1v3a1 1 0 0 0 2 0v-5a2 2 0 0 0-2-2H8z"/>',
+    muscle:'<path fill="'+f+'" d="M6 4a3 3 0 0 0-3 3c0 2 1.5 3 3 3.5V14a4 4 0 0 0 4 4h2a5 5 0 0 0 5-5c0-1.5 1-2 2-3 .9-.9 1-2.5 0-3.5s-2.6-1-3.5 0L12 10 8.5 5.2A3 3 0 0 0 6 4z"/>',
+    fruit:'<path fill="'+f+'" d="M11 2c-.6 1.4-2 2-3.5 2 .8 1.3 2.2 1.8 3.5 1.6V7c-3.3.3-6 3-6 6.5C5 17.6 8.1 21 12 21s7-3.4 7-7.5c0-3.5-2.7-6.2-6-6.5V5.6C14.3 5.8 15.7 5.3 16.5 4 15 4 13.6 3.4 13 2h-2z"/>',
+    vitamin:'<path fill="'+f+'" d="m12 2 2.5 5.5L20 8l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 2z"/>'
+  };
+  return '<svg viewBox="0 0 24 24">'+g+(p[t]||p.vitamin)+'</svg>';
+}
+function charIcon(t){var c='#1A3C8B';
+  var p={
+    grain:'<path fill="'+c+'" d="M12 2c-2 2-3 4-3 7s1 5 3 7c2-2 3-4 3-7s-1-5-3-7zm-7 6c-1 1.5-1 4 0 6 1.5 0 3-1 3.5-2.5C7 10 6 8.7 5 8zm14 0c-1 .7-2 2-2.5 3.5C17 13 18.5 14 20 14c1-2 1-4.5 0-6z"/><path fill="none" stroke="#fff" stroke-width="1.5" d="M3 21 8 16"/>',
+    protein:'<path fill="'+c+'" d="M14 3c-4 0-8.5 2.8-10 7C3.2 12 4 14 6 15c1.4.7 3 .5 4.3-.3.7 1 1.9 1.6 3.2 1.6a4 4 0 0 0 4-4c0-.3 0-.6-.1-.9C19.5 11 21 9 21 7c0-2.2-3-4-7-4z"/>',
+    'no-color':'<circle cx="12" cy="12" r="9" fill="none" stroke="'+c+'" stroke-width="2"/><path stroke="'+c+'" stroke-width="2" stroke-linecap="round" d="M6 6l12 12"/>',
+    'no-cruelty':'<path fill="'+c+'" d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path stroke="#fff" stroke-width="1.6" stroke-linecap="round" d="M9 5l6 6"/>'
+  };
+  return '<svg viewBox="0 0 24 24">'+(p[t]||p.protein)+'</svg>';
+}
+var IC_STORE='<svg viewBox="0 0 24 24" fill="none" stroke="#1A3C8B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M3 9h18M9 20v-6h6v6"/></svg>';
+var IC_PIN='<svg viewBox="0 0 24 24"><defs><linearGradient id="pin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4C7AE0"/><stop offset="1" stop-color="#1A3C8B"/></linearGradient></defs><path fill="url(#pin)" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+var IC_PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+var IC_PAUSE='<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+
+function esc(s){return s==null?'':String(s).replace(/&(?!#?\w+;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function eur(n){return n.toFixed(2).replace('.',',');}
+function mk(tag,cls){var d=document.createElement(tag);if(cls)d.className=cls;return d;}
+function go(p){location.hash=p==='/'?'#/':'#'+p;}
+function fmtName(n){var parts=n.split(' ');if(parts.length>1)return parts.slice(0,-1).join(' ')+' <span class="o">'+parts.slice(-1)+'</span>';return '<span class="o">'+n+'</span>';}
+function logoTag(cls){var big=cls.charAt(0)==='c';return '<div style="font-family:\'Fredoka\',sans-serif;font-weight:700;color:#1A3C8B;letter-spacing:-.5px;text-align:center;line-height:1;font-size:'+(big?'32px':'20px')+';margin:0 auto '+(big?'16px':'4px')+'">Monge</div>';}
+function starRow(v){var h='<span class="rv-stars">';for(var i=1;i<=5;i++)h+='<span'+(i>v?' class="off"':'')+'>\u2605</span>';return h+'</span>';}
+function rvDate(s){var d=new Date(s);return isNaN(d)?s:(d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear());}
+
+/* ── CATALOGO ── */
+function renderCatalog(){
+  var app=document.getElementById('app');app.innerHTML='';
+  var nav=mk('nav');nav.id='nav';nav.innerHTML='<div class="nav-logo" onclick="go(\'/\')"><span class="wm">Monge</span><span class="gift">Gift</span></div><div class="nav-right"><div class="badge demo"><div class="bdot"></div>Demo</div></div>';app.appendChild(nav);
+  var hero=mk('div','cat-hero');hero.innerHTML='<div class="cat-kick">&#128054; Snack funzionali per cani</div><div class="cat-ht">La gamma<br><span class="o">Monge Gift</span></div><div class="cat-sub">Premi e topping pensati per il benessere quotidiano del tuo amico a quattro zampe.</div>';app.appendChild(hero);
+  var grid=mk('div','cat-grid');
+  PRODUCTS.forEach(function(p){
+    var card=mk('div','p-card');
+    var img=p.immagine?'<img class="pc-img" src="'+esc(p.immagine)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">':'';
+    card.innerHTML='<div class="pc-top">'+img+'<div class="pc-ph" style="'+(p.immagine?'display:none':'')+'">&#129382;</div><div class="pc-meta"><div class="pc-tag">'+esc(p.line)+'</div><div class="pc-name">'+esc(p.nome)+'</div><div class="pc-for">'+esc(p.subtitle)+'</div></div></div><div class="pc-bot"><div class="pc-size">'+esc(p.formato)+'</div><button class="pc-cta">Scopri &rarr;</button></div>';
+    card.onclick=function(){go('/p/'+p.slug);};
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+  var foot=mk('footer');foot.innerHTML='<div class="flogo">monge</div><div class="fsub">La famiglia italiana &middot; dal 1963</div><div class="faddr">Via Savigliano 31 &middot; 12030 Monasterolo di Savigliano (CN)</div><div class="fdisc">Anteprima dimostrativa &middot; dati prodotto da monge.it</div>';app.appendChild(foot);
+  bootScroll();
+}
+
+/* ── SCHEDA ── */
+function renderDetail(p){
+  _prod=p;var app=document.getElementById('app');app.innerHTML='';
+  var nav=mk('nav');nav.id='nav';nav.innerHTML='<button class="nav-back" onclick="go(\'/\')"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>Gamma</button><div class="nav-right"><div class="badge demo"><div class="bdot"></div>Demo</div></div>';app.appendChild(nav);
+
+  var hsHtml='';
+  (p.hotspots||[]).forEach(function(s){var pos=(s.side==='left')?('right:'+(100-s.x)+'%'):('left:'+s.x+'%');hsHtml+='<div class="hotspot'+(s.side==='left'?' left':'')+'" data-hs="'+s.key+'" style="'+pos+';top:'+s.y+'%;"><div class="hs-dot-wrap"><div class="hs-dot"></div></div><div class="hs-label"><span class="hs-label-title">'+esc(s.label)+'</span><span class="hs-label-sub">'+esc(s.sub)+'</span></div></div>';});
+
+  var page=mk('div','p-page');
+  var hasFull=!!(p.hotspots&&p.hotspots.length);
+  page.innerHTML='<div class="p-hero">'+logoTag('det-logo')+'<div class="p-bg-blob"></div><div class="p-bottle" id="det-bottle">'+(p.immagine?'<img class="p-bottle-img" src="'+esc(p.immagine)+'" alt="'+esc(p.nome)+'">':'<div style="font-size:80px;text-align:center">&#129382;</div>')+hsHtml+'</div>'+(hasFull?'<div class="hint">&#128072; Tocca i punti arancioni per i dettagli</div>':'')+'</div>'+
+    '<div class="p-info"><div class="p-reg">'+esc(p.line)+'</div><div class="p-name">'+fmtName(p.nome)+'</div><div class="p-sub">'+esc(p.subtitle)+'</div><div class="p-line"></div><div class="p-price-row"><div class="p-price">da &euro; '+eur(p.prezzo)+'<small> &middot; '+esc(p.formato)+'</small></div><div class="p-ed">'+esc(p.edizione)+'</div></div></div>'+
+    (p.caratteristiche?certsStrip(p):'')+
+    '<div class="p-actions">'+
+      (hasFull?'<button class="btn-promo" id="promo-btn"><span class="pp">-15%</span> Promo Online &middot; Abbonamento mensile</button>':'')+
+      '<button class="btn-g" id="buy-btn">'+(hasFull?'&#128722; Dove acquistare':'&#128722; Scopri di pi\u00f9')+'</button>'+
+      (hasFull?'<button class="btn-o" id="nut-btn"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="#1A3C8B" stroke-width="1.8" stroke-linecap="round"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12a9 9 0 0 1-9 9c-1.6 0-3.1-.4-4.4-1.1L3 21l1.1-4.6A8.9 8.9 0 0 1 3 12a9 9 0 0 1 18 0z"/></svg>Chiedi al Nutrizionista Monge</button>':'')+
+      '<button class="btn-o" id="shop-btn"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="#1A3C8B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>Trova un pet shop</button></div>'+
+    '<div class="reviews-sec" id="reviews-sec"></div>';
+  app.appendChild(page);
+
+  var foot=mk('footer');foot.innerHTML='<div class="flogo">monge</div><div class="fsub">'+esc(p.nome)+' &middot; '+esc(p.formato)+'</div><div class="faddr">Via Savigliano 31 &middot; 12030 Monasterolo di Savigliano (CN)</div><div class="fdisc">Alimento complementare per cani &middot; *Pu\u00f2 contenere tracce di altre fonti proteiche &middot; Anteprima dimostrativa</div>';app.appendChild(foot);
+  bootScroll();
+
+  var db=document.getElementById('det-bottle');if(db)db.addEventListener('click',function(e){var h=e.target.closest('.hotspot');if(!h)return;openDrawer(h.getAttribute('data-hs'));});
+  document.getElementById('buy-btn').addEventListener('click',function(){openDrawer('acquisto');});
+  var pb=document.getElementById('promo-btn');if(pb)pb.addEventListener('click',function(){openDrawer('promo');});
+  var nb=document.getElementById('nut-btn');if(nb)nb.addEventListener('click',openNutritionist);
+  document.getElementById('shop-btn').addEventListener('click',openShops);
+  renderReviewsSection(p);
+  if(hasFull)showAvatarBubble(); else hideAvatarBubble();
+}
+
+function certsStrip(p){var h='<div class="p-certs">';p.caratteristiche.forEach(function(c){h+='<div class="p-cert"><div class="p-cert-ic">'+charIcon(c.ic)+'</div><div class="p-cert-l">'+esc(c.nome)+'</div></div>';});return h+'</div>';}
+function bootScroll(){var nav=document.getElementById('nav');if(!nav)return;function onS(){nav.classList.toggle('scrolled',window.scrollY>50);}window.addEventListener('scroll',onS,{passive:true});onS();}
+
+/* ── RECENSIONI (sezione scheda) ── */
+function renderReviewsSection(p){
+  var sec=document.getElementById('reviews-sec');if(!sec)return;
+  var list=getReviews(p.slug);
+  var avg=list.length?(list.reduce(function(a,r){return a+r.voto;},0)/list.length):0;
+  var body;
+  if(list.length){
+    body='<div class="rv-head"><div class="rv-avg">'+avg.toFixed(1).replace('.',',')+'</div><div style="text-align:left">'+starRow(Math.round(avg))+'<div class="rv-count">'+list.length+' '+(list.length===1?'recensione':'recensioni')+'</div></div></div>'+
+      '<div class="rv-list">'+list.map(function(r){return '<div class="rv-item"><div class="rv-item-top"><span class="rv-author">'+esc(r.autore||'Anonimo')+'</span><span class="rv-date">'+rvDate(r.data)+'</span></div>'+starRow(r.voto)+'<div class="rv-text">'+esc(r.testo)+'</div></div>';}).join('')+'</div>';
+  }else{
+    body='<div class="rv-empty">Ancora nessuna recensione per questo prodotto.<br>Sii il primo a lasciarne una!</div>';
+  }
+  sec.innerHTML='<div class="p-line" style="margin:4px auto 18px"></div><div class="rv-title">Le <span class="o">recensioni</span></div>'+body+'<button class="btn-o" id="rv-write" style="margin-top:16px">&#9733; Scrivi una recensione</button>';
+  var w=document.getElementById('rv-write');if(w)w.addEventListener('click',openReviewModal);
+}
+
+/* ── RECENSIONE: modale ── */
+var _rvRating=0;
+function openReviewModal(){
+  _rvRating=0;
+  document.getElementById('rev-card').innerHTML='<div class="news-ic">&#11088;</div><div class="drawer-title" style="text-align:center">Scrivi una <span class="o">recensione</span></div><div class="drawer-body" style="text-align:center;margin-top:4px">Com\u2019\u00e8 andata con <strong>'+esc(_prod.nome)+'</strong>?</div>'+
+    '<div class="star-input" id="rv-stars-in">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-v="'+i+'">\u2605</button>';}).join('')+'</div>'+
+    '<input class="sel" id="rv-name" placeholder="Nome (facoltativo)" style="margin-top:12px">'+
+    '<textarea class="sel" id="rv-text" placeholder="Racconta la tua esperienza\u2026" style="margin-top:10px;min-height:92px;resize:vertical;font-family:\'Inter\',sans-serif;cursor:text"></textarea>'+
+    '<button class="btn-g" id="rv-submit" style="margin-top:16px">Pubblica recensione</button>'+
+    '<button class="btn-o" id="rv-cancel">Annulla</button>'+
+    '<div class="msg-inline" id="rv-msg"></div>';
+  var btns=document.querySelectorAll('#rv-stars-in button');
+  btns.forEach(function(b){b.addEventListener('click',function(){_rvRating=Number(b.getAttribute('data-v'));btns.forEach(function(x){x.classList.toggle('on',Number(x.getAttribute('data-v'))<=_rvRating);});});});
+  document.getElementById('rv-cancel').onclick=closeReviewModal;
+  document.getElementById('rv-submit').onclick=submitReview;
+  document.getElementById('rev-overlay').classList.add('open');
+}
+function closeReviewModal(){document.getElementById('rev-overlay').classList.remove('open');}
+function submitReview(){
+  var name=(document.getElementById('rv-name').value||'').trim();
+  var text=(document.getElementById('rv-text').value||'').trim();
+  var msg=document.getElementById('rv-msg');
+  if(!_rvRating){msg.className='msg-inline err';msg.textContent='Seleziona un voto da 1 a 5 stelle.';return;}
+  if(text.length<5){msg.className='msg-inline err';msg.textContent='Scrivi almeno una breve recensione.';return;}
+  var today=new Date().toISOString().slice(0,10);
+  getReviews(_prod.slug).unshift({autore:name||'Anonimo',voto:_rvRating,testo:text,data:today});
+  renderReviewsSection(_prod);
+  document.getElementById('rev-card').innerHTML='<div class="news-ic">&#127881;</div><div class="drawer-title" style="text-align:center">Grazie <span class="o">mille</span></div><div class="drawer-body" style="text-align:center;margin-top:6px">La tua recensione \u00e8 stata aggiunta. In produzione verr\u00e0 inviata alla redazione Monge per la moderazione prima della pubblicazione.</div><button class="btn-g" id="rv-done" style="margin-top:18px">Chiudi</button>';
+  document.getElementById('rv-done').onclick=closeReviewModal;
+}
+
+/* ── AVATAR BUBBLE ── */
+var _abPlaying=false,_usingEmbed=false;
+function setAbIcon(p){_abPlaying=p;var t=document.getElementById('ab-toggle');if(t)t.innerHTML=p?IC_PAUSE:IC_PLAY;}
+function useEmbedFallback(){
+  var v=document.getElementById('ab-video'),ph=document.getElementById('ab-ph'),fr=document.getElementById('ab-iframe'),tg=document.getElementById('ab-toggle');
+  try{v.pause();}catch(e){}v.style.display='none';v.removeAttribute('src');
+  if(!AVATAR_EMBED){ph.style.display='flex';if(fr)fr.style.display='none';if(tg)tg.style.display='flex';setAbIcon(false);return;}
+  var _eurl=IS_TOUCH?AVATAR_EMBED_MOBILE:AVATAR_EMBED;
+  if(fr.getAttribute('src')!==_eurl)fr.setAttribute('src',_eurl);
+  ph.style.display='none';fr.style.display='block';
+  if(tg)tg.style.display=IS_TOUCH?'none':'flex';setAbIcon(false);_usingEmbed=true;
+}
+function showAvatarBubble(){
+  var layer=document.getElementById('avatar-layer');layer.classList.add('show');
+  var v=document.getElementById('ab-video'),ph=document.getElementById('ab-ph'),fr=document.getElementById('ab-iframe'),tg=document.getElementById('ab-toggle');
+  if(AVATAR_VIDEO){
+    _usingEmbed=false;if(fr){fr.style.display='none';fr.removeAttribute('src');}
+    if(v.getAttribute('src')!==AVATAR_VIDEO)v.setAttribute('src',AVATAR_VIDEO);
+    v.loop=true;v.muted=true;v.setAttribute('playsinline','');
+    ph.style.display='none';v.style.display='block';
+    if(tg)tg.style.display='flex';setAbIcon(false);
+    v.onerror=function(){useEmbedFallback();};
+    var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    return;
+  }
+  useEmbedFallback();
+}
+function hideAvatarBubble(){document.getElementById('avatar-layer').classList.remove('show');var v=document.getElementById('ab-video');try{v.pause();}catch(e){}var fr=document.getElementById('ab-iframe');if(fr)fr.removeAttribute('src');}
+function toggleAvatar(){
+  var v=document.getElementById('ab-video'),fr=document.getElementById('ab-iframe'),ph=document.getElementById('ab-ph');
+  if(AVATAR_VIDEO&&!_usingEmbed){
+    if(_abPlaying){v.pause();setAbIcon(false);}
+    else{v.muted=false;ph.style.display='none';v.style.display='block';var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});setAbIcon(true);}
+    return;
+  }
+  if(AVATAR_EMBED){
+    if(_abPlaying){fr.removeAttribute('src');fr.style.display='none';ph.style.display='flex';setAbIcon(false);}
+    else{fr.setAttribute('src',AVATAR_EMBED_SOUND);fr.style.display='block';ph.style.display='none';setAbIcon(true);}
+    return;
+  }
+  setAbIcon(!_abPlaying);
+}
+
+/* ── DRAWER ── */
+function openDrawer(key){if(!_prod)return;var all=document.querySelectorAll('.hotspot'),i;for(i=0;i<all.length;i++)all[i].classList.remove('active');var cur=document.querySelector('.hotspot[data-hs="'+key+'"]');if(cur)cur.classList.add('active');
+  document.getElementById('drawer-content').innerHTML=buildDrawer(key);
+  document.getElementById('drawer').scrollTop=0;
+  document.getElementById('drawer-overlay').classList.add('open');document.getElementById('drawer').classList.add('open');
+  if(key==='dosaggio')setTimeout(initDose,120);
+  if(key==='caratteristiche'&&_prod.origine)setTimeout(function(){initMap(_prod.origine.coords,_prod.origine.luogo);},420);
+  if(key==='promo')setTimeout(initPromo,80);
+  if(key==='acquisto'){var sb=document.getElementById('drawer-shop-btn');if(sb)sb.addEventListener('click',function(){closeDrawer();openShops();});var pp=document.getElementById('drawer-promo-btn');if(pp)pp.addEventListener('click',function(){openDrawer('promo');});var no=document.getElementById('news-open');if(no)no.addEventListener('click',function(){closeDrawer();openNews();});}
+}
+function closeDrawer(){document.getElementById('drawer-overlay').classList.remove('open');document.getElementById('drawer').classList.remove('open');var all=document.querySelectorAll('.hotspot'),i;for(i=0;i<all.length;i++)all[i].classList.remove('active');}
+
+function buildDrawer(key){var p=_prod,h='';
+  if(key==='ingredienti'){
+    h+='<div class="drawer-title">Gli <span class="o">ingredienti</span></div><div class="drawer-body">'+esc(p.descrizione)+'</div><div class="ing-list">';
+    (p.composizione||[]).forEach(function(c){h+='<div class="ing-row'+(c.main?' main':'')+'"><span class="ing-name">'+esc(c.nome)+'</span>'+(c.pct?'<span class="ing-pct">'+esc(c.pct)+'</span>':'')+'</div>';});
+    h+='</div><div class="drawer-body" style="font-size:11px;opacity:.8">Ananas disidratato 1% (equivalente a 8,3% di ananas fresco).</div>';
+  }
+  else if(key==='valori'){
+    h+='<div class="drawer-title">Valori <span class="o">nutrizionali</span></div><div class="drawer-body">Componenti analitici medi del prodotto.</div><div class="nut-grid">';
+    (p.analitici||[]).forEach(function(a){h+='<div class="nut-card'+(a.full?' full':'')+'"><div class="nut-k">'+esc(a.k)+'</div><div class="nut-v">'+esc(a.v)+'</div></div>';});
+    h+='</div><div class="drawer-body" style="margin-top:18px"><strong>Additivi nutrizionali</strong></div><div class="add-tags">';
+    (p.additivi||[]).forEach(function(a){h+='<span class="add-tag">'+esc(a)+'</span>';});
+    h+='</div>';
+  }
+  else if(key==='benefici'){
+    h+='<div class="drawer-title">I <span class="o">benefici</span></div><div class="drawer-body">Perch\u00e9 fa bene al tuo cane.</div><div class="ben-list">';
+    (p.benefici||[]).forEach(function(b){h+='<div class="ben-row"><div class="ben-ic">'+benIcon(b.ic)+'</div><div><div class="ben-name">'+esc(b.nome)+'</div><div class="ben-desc">'+esc(b.desc)+'</div></div></div>';});
+    h+='</div>';
+  }
+  else if(key==='dosaggio'){
+    h+='<div class="drawer-title">Quanto <span class="o">darne</span></div><div class="drawer-body">Sposta il cursore sul peso del tuo cane per la dose giornaliera consigliata.</div>'+
+      '<div class="dose-vis"><div class="dose-num" id="dose-num">0<small> pezzi/giorno</small></div><div class="dose-lbl">Razione consigliata</div></div>'+
+      '<div class="dose-slider-wrap"><div class="dose-weight"><span class="lab">Peso del cane</span><span class="kg" id="dose-kg">10 kg</span></div><input type="range" class="dose-range" id="dose-range" min="'+p.dose.minKg+'" max="'+p.dose.maxKg+'" value="'+p.dose.minKg+'" step="1"></div>'+
+      '<div class="dose-tip">&#128161; Completare e adeguare la razione giornaliera con l\u2019alimento completo. Dopo l\u2019apertura, consumare entro 1 mese. Lasciare sempre a disposizione acqua fresca e pulita.</div>';
+  }
+  else if(key==='caratteristiche'){
+    h+='<div class="drawer-title">Le nostre <span class="o">garanzie</span></div><div class="char-list">';
+    (p.caratteristiche||[]).forEach(function(c){h+='<div class="char-row"><div class="char-ic">'+charIcon(c.ic)+'</div><div><div class="char-name">'+esc(c.nome)+'</div><div class="char-desc">'+esc(c.desc)+'</div></div></div>';});
+    h+='</div>';
+    if(p.origine){h+='<div class="origin-box"><div class="origin-flag">&#127470;&#127481;</div><div class="origin-txt"><b>Made in Italy</b><span>Prodotto a '+esc(p.origine.luogo)+'</span></div></div><div id="origin-map"><div class="map-ph">Caricamento mappa\u2026</div></div>';}
+  }
+  else if(key==='promo'){
+    h+='<div class="drawer-title">Promo <span class="o">Online</span></div>'+
+      '<div class="promo-banner"><div class="promo-disc"><b>-15%</b><span>SEMPRE</span></div><div class="promo-banner-txt"><b>Abbonati e risparmia</b><span>Consegna ricorrente con sconto fisso su ogni ordine.</span></div></div>'+
+      '<div class="cfg-lbl">Negozio selezionato</div><div class="promo-store"><div class="promo-store-ic">'+IC_STORE+'</div><div class="promo-store-body"><div class="promo-store-name" id="promo-store-name">'+esc(PROMO.stores[_promo.store].nome)+' <span class="promo-pill">Partner</span></div><div class="promo-store-sub" id="promo-store-sub">'+esc(PROMO.stores[_promo.store].sub)+'</div></div></div>'+
+      '<select class="sel" id="promo-store-sel" style="margin-top:8px">'+PROMO.stores.map(function(s,i){return '<option value="'+i+'"'+(i===_promo.store?' selected':'')+'>'+esc(s.nome)+'</option>';}).join('')+'</select>'+
+      '<div class="cfg-lbl">Configura la consegna</div>'+
+      '<div class="cfg-row"><div><div class="cfg-name">Confezioni per consegna</div><div class="cfg-sub">'+esc(p.formato)+' cadauna</div></div><div class="stepper"><button id="qty-minus">&minus;</button><span class="val" id="qty-val">'+_promo.qty+'</span><button id="qty-plus">+</button></div></div>'+
+      '<div style="margin-top:14px"><div class="cfg-name" style="margin-bottom:8px">Frequenza</div><select class="sel" id="freq-sel"><option value="1"'+(_promo.freq===1?' selected':'')+'>Ogni mese</option><option value="2"'+(_promo.freq===2?' selected':'')+'>Ogni 2 mesi</option></select></div>'+
+      '<div class="promo-sum" id="promo-sum"></div>'+
+      '<button class="btn-promo" id="promo-activate" style="margin-top:16px">&#128230; Attiva consegna ricorrente</button>'+
+      '<div class="drawer-body" style="font-size:10.5px;text-align:center;opacity:.75">Annulli o modifichi quando vuoi, senza vincoli. Prezzo indicativo a fini dimostrativi.</div>';
+  }
+  else if(key==='acquisto'){
+    h+='<div class="drawer-title">Dove <span class="o">acquistare</span></div><div class="price-box"><div class="price-main">da &euro; '+eur(p.prezzo)+'</div><div class="price-sub">Prezzo indicativo &middot; '+esc(p.formato)+' &middot; varia per rivenditore</div></div>'+
+      '<button class="btn-promo" id="drawer-promo-btn"><span class="pp">-15%</span> Promo Online &middot; Abbonamento mensile</button>'+
+      '<button class="btn-o" id="drawer-shop-btn"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="#1A3C8B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>Trova un pet shop vicino</button>'+
+      '<button class="btn-o" id="news-open">&#128231; Iscriviti alla newsletter Monge</button><button class="btn-o">&#9742; Servizio clienti 800 452 722</button>';
+  }
+  return h;
+}
+
+/* DOSE */
+function initDose(){var r=document.getElementById('dose-range');if(!r)return;function upd(){var kg=Number(r.value),d=_prod.dose;var pz=Math.round(d.minPz+(kg-d.minKg)/(d.maxKg-d.minKg)*(d.maxPz-d.minPz));document.getElementById('dose-kg').textContent=kg+' kg';document.getElementById('dose-num').innerHTML=pz+'<small> pezzi/giorno</small>';}r.addEventListener('input',upd);upd();}
+
+/* PROMO */
+function initPromo(){
+  var sel=document.getElementById('promo-store-sel'),fsel=document.getElementById('freq-sel'),minus=document.getElementById('qty-minus'),plus=document.getElementById('qty-plus'),act=document.getElementById('promo-activate');
+  if(!sel)return;
+  sel.addEventListener('change',function(){_promo.store=Number(this.value);document.getElementById('promo-store-name').innerHTML=esc(PROMO.stores[_promo.store].nome)+' <span class="promo-pill">Partner</span>';document.getElementById('promo-store-sub').textContent=PROMO.stores[_promo.store].sub;});
+  fsel.addEventListener('change',function(){_promo.freq=Number(this.value);renderPromoSum();});
+  minus.addEventListener('click',function(){if(_promo.qty>1){_promo.qty--;document.getElementById('qty-val').textContent=_promo.qty;renderPromoSum();}});
+  plus.addEventListener('click',function(){if(_promo.qty<6){_promo.qty++;document.getElementById('qty-val').textContent=_promo.qty;renderPromoSum();}});
+  act.addEventListener('click',function(){var base=_prod.prezzo*_promo.qty,tot=base*(1-PROMO.discount);alert('Demo \u2014 Abbonamento attivato\n\nNegozio: '+PROMO.stores[_promo.store].nome+'\n'+_promo.qty+' x '+_prod.nome+' ('+_prod.formato+')\nConsegna: '+(_promo.freq===1?'ogni mese':'ogni 2 mesi')+'\nTotale a consegna: \u20ac '+eur(tot)+' (\u201115%)\n\nIn produzione, qui si apre il checkout del negozio selezionato con l\u2019abbonamento preconfigurato.');});
+  renderPromoSum();
+}
+function renderPromoSum(){
+  var box=document.getElementById('promo-sum');if(!box)return;
+  var base=_prod.prezzo*_promo.qty,disc=base*PROMO.discount,tot=base-disc,perMese=tot/_promo.freq;
+  box.innerHTML='<div class="sum-row"><span>Listino ('+_promo.qty+' &times; &euro; '+eur(_prod.prezzo)+')</span><span class="v">&euro; '+eur(base)+'</span></div>'+
+    '<div class="sum-row disc"><span>Sconto abbonamento &minus;15%</span><span class="v">&minus; &euro; '+eur(disc)+'</span></div>'+
+    '<div class="sum-tot"><span class="lbl">Totale a consegna</span><span class="v">&euro; '+eur(tot)+'</span></div>'+
+    (_promo.freq===2?'<div class="sum-perm">&asymp; &euro; '+eur(perMese)+' / mese &middot; consegna ogni 2 mesi</div>':'<div class="sum-perm">Consegna ogni mese</div>');
+}
+
+/* NEWSLETTER */
+function openNews(){
+  document.getElementById('news-card').innerHTML='<div class="news-ic">&#128231;</div><div class="drawer-title" style="text-align:center">Newsletter <span class="o">Monge</span></div><div class="drawer-body" style="text-align:center;margin-top:6px">Consigli per il tuo cane, novit\u00e0 di prodotto e promo riservate, una volta al mese.</div>'+
+    '<input class="sel" id="news-name" placeholder="Nome (facoltativo)" style="margin-top:16px">'+
+    '<input class="sel" id="news-email" type="email" placeholder="La tua email" style="margin-top:10px">'+
+    '<label class="news-check"><input type="checkbox" id="news-privacy"><span>Acconsento al trattamento dei dati per l\u2019invio della newsletter ai sensi dell\u2019informativa privacy.</span></label>'+
+    '<button class="btn-g" id="news-submit" style="margin-top:16px">Iscrivimi</button>'+
+    '<button class="btn-o" id="news-cancel">Annulla</button>'+
+    '<div class="msg-inline" id="news-msg"></div>';
+  document.getElementById('news-cancel').onclick=closeNews;
+  document.getElementById('news-submit').onclick=submitNews;
+  document.getElementById('news-overlay').classList.add('open');
+}
+function closeNews(){document.getElementById('news-overlay').classList.remove('open');}
+function submitNews(){
+  var email=(document.getElementById('news-email').value||'').trim(),ok=document.getElementById('news-privacy').checked,msg=document.getElementById('news-msg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.className='msg-inline err';msg.textContent='Inserisci un indirizzo email valido.';return;}
+  if(!ok){msg.className='msg-inline err';msg.textContent='Devi accettare l\u2019informativa privacy.';return;}
+  document.getElementById('news-card').innerHTML='<div class="news-ic">&#127881;</div><div class="drawer-title" style="text-align:center">Iscrizione <span class="o">confermata</span></div><div class="drawer-body" style="text-align:center;margin-top:6px">Grazie! Abbiamo inviato una mail di conferma a <strong>'+esc(email)+'</strong>.</div><button class="btn-g" id="news-done" style="margin-top:18px">Chiudi</button>';
+  document.getElementById('news-done').onclick=closeNews;
+}
+
+/* MAPPA origine */
+function initMap(coords,name){if(!coords)return;if(typeof L!=='undefined'){buildMap(coords,name);return;}var css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=function(){buildMap(coords,name);};document.head.appendChild(s);}
+function buildMap(coords,name){var el=document.getElementById('origin-map');if(!el||typeof L==='undefined')return;try{el.innerHTML='';var map=L.map(el,{zoomControl:false,scrollWheelZoom:false,attributionControl:false}).setView(coords,11);L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd'}).addTo(map);var icon=L.divIcon({className:'',iconSize:[30,38],iconAnchor:[15,38],html:'<svg viewBox="0 0 30 38" width="30" height="38"><path d="M15 0C6.7 0 0 6.7 0 15c0 9.5 13 22 14 22.8.6.4 1.4.4 2 0C17 37 30 24.5 30 15 30 6.7 23.3 0 15 0z" fill="#1A3C8B"/><circle cx="15" cy="15" r="6" fill="#fff"/></svg>'});L.marker(coords,{icon:icon}).addTo(map).bindPopup('<strong>'+esc(name)+'</strong>').openPopup();setTimeout(function(){map.invalidateSize();map.setView(coords,11);},300);}catch(e){}}
+
+/* PET SHOP */
+var _shopMap=null,_shopMarkers=[];
+function openShops(){document.getElementById('shop-screen').classList.add('open');if(typeof L!=='undefined'){setTimeout(buildShopMap,80);return;}var css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=function(){setTimeout(buildShopMap,80);};document.head.appendChild(s);}
+function closeShops(){document.getElementById('shop-screen').classList.remove('open');}
+function shopPin(active){var c=active?'#F3911E':'#1A3C8B';return L.divIcon({className:'',iconSize:[30,38],iconAnchor:[15,38],html:'<svg viewBox="0 0 30 38" width="30" height="38"><path d="M15 0C6.7 0 0 6.7 0 15c0 9.5 13 22 14 22.8.6.4 1.4.4 2 0C17 37 30 24.5 30 15 30 6.7 23.3 0 15 0z" fill="'+c+'"/><circle cx="15" cy="15" r="6" fill="#fff"/></svg>'});}
+function buildShopMap(){var el=document.getElementById('shop-map');if(!el||typeof L==='undefined')return;if(_shopMap){_shopMap.invalidateSize();return;}_shopMap=L.map(el,{zoomControl:false,attributionControl:false}).setView([44.5,9],6);L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd'}).addTo(_shopMap);_shopMarkers=[];SHOPS.forEach(function(s,idx){var m=L.marker(s.coords,{icon:shopPin(false)}).addTo(_shopMap);m.bindPopup('<strong>'+esc(s.nome)+'</strong><br><span style="font-size:11px;color:#666">'+esc(s.addr)+'</span>');m.on('click',function(){highlightShop(idx);});_shopMarkers.push(m);});renderShopList();setTimeout(function(){_shopMap.invalidateSize();},250);}
+function renderShopList(){var list=document.getElementById('shop-list');if(!list)return;list.innerHTML='';SHOPS.forEach(function(s,i){var card=mk('div','shop-card');card.setAttribute('data-idx',i);var dest=s.coords[0]+','+s.coords[1];card.innerHTML='<div class="shop-card-ic">'+IC_PIN+'</div><div class="shop-card-body"><div class="shop-card-name">'+esc(s.nome)+'</div><div class="shop-card-addr">'+esc(s.addr)+'</div></div><a class="shop-card-go" href="https://www.google.com/maps/dir/?api=1&destination='+dest+'" target="_blank" rel="noopener" onclick="event.stopPropagation();">&#10148; Vai</a>';card.addEventListener('click',function(){highlightShop(i);});list.appendChild(card);});}
+function highlightShop(idx){if(!_shopMap||!_shopMarkers[idx])return;_shopMarkers.forEach(function(m,i){m.setIcon(shopPin(i===idx));});_shopMap.setView(SHOPS[idx].coords,13,{animate:true});_shopMarkers[idx].openPopup();var cards=document.querySelectorAll('.shop-card'),c;for(c=0;c<cards.length;c++)cards[c].classList.toggle('active',cards[c].getAttribute('data-idx')==idx);}
+
+/* ── NUTRIZIONISTA (solo avatar live) ── */
+function fillNutStage(){
+  var st=document.getElementById('nut-stage');if(!st)return;
+  if(LIVE_AVATAR_URL){st.innerHTML='<div class="nut-stage-box"><div class="nut-stage-badge">LIVE</div><iframe src="'+esc(LIVE_AVATAR_URL)+'" scrolling="no" allow="microphone; autoplay; fullscreen"></iframe></div>';}
+  else{st.innerHTML='<div class="nut-stage-box"><div class="nut-stage-badge">LIVE</div><div class="nut-stage-ph"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><div>Avatar live del nutrizionista<br>(imposta l\u2019URL embed)</div></div></div>';}
+}
+function openNutritionist(){
+  hideAvatarBubble();
+  fillNutStage();
+  document.getElementById('nut-modal').classList.add('open');
+}
+function closeNutritionist(){document.getElementById('nut-modal').classList.remove('open');document.getElementById('nut-stage').innerHTML='';if(_prod&&_prod.hotspots)showAvatarBubble();}
+
+/* ── ROUTER ── */
+function router(){var app=document.getElementById('app'),hash=location.hash||'#/';closeDrawer();closeNutritionist();closeNews();closeReviewModal();app.classList.add('fade');setTimeout(function(){window.scrollTo(0,0);if(hash.indexOf('#/p/')===0){var slug=hash.slice(4),p=null,i;for(i=0;i<PRODUCTS.length;i++)if(PRODUCTS[i].slug===slug){p=PRODUCTS[i];break;}if(p)renderDetail(p);else{renderCatalog();hideAvatarBubble();}}else{renderCatalog();hideAvatarBubble();}app.classList.remove('fade');},170);}
+window.addEventListener('hashchange',router);
+document.getElementById('drawer-overlay').addEventListener('click',closeDrawer);
+document.getElementById('drawer-close-btn').addEventListener('click',closeDrawer);
+document.getElementById('nut-close-btn').addEventListener('click',closeNutritionist);
+document.getElementById('shop-close-btn').addEventListener('click',closeShops);
+document.getElementById('ab-toggle').addEventListener('click',toggleAvatar);
+document.getElementById('news-overlay').addEventListener('click',function(e){if(e.target.id==='news-overlay')closeNews();});
+document.getElementById('rev-overlay').addEventListener('click',function(e){if(e.target.id==='rev-overlay')closeReviewModal();});
+setAbIcon(false);
+router();
+</script>
+</body>
+</html>
